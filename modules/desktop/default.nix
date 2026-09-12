@@ -27,73 +27,74 @@
         font = "Iosevka Nerd Font 10";
         corner_radius = 0;
         frame_width = 2;
-        frame_color = "#8f99a3"; # Neutral Slate Gray Frame
+        frame_color = "#fabd2f";
       };
       urgency_low = {
-        background = "#16181a"; # Dark Charcoal
-        foreground = "#d3d7dc"; # Off-white
+        background = "#282828";
+        foreground = "#ebdbb2";
         timeout = 5;
       };
       urgency_normal = {
-        background = "#16181a"; # Dark Charcoal
-        foreground = "#d3d7dc"; # Off-white
+        background = "#282828";
+        foreground = "#ebdbb2";
         timeout = 10;
       };
       urgency_critical = {
-        background = "#16181a"; # Dark Charcoal
-        foreground = "#ffffff"; # Pure White
-        frame_color = "#d3d7dc"; # Neutral Light Gray
+        background = "#282828";
+        foreground = "#fbf1c7";
+        frame_color = "#fb4934";
         timeout = 0;
       };
     };
   };
-  programs.hyprland = {
+  programs.waybar = {
     enable = true;
-    withUWSM = true;
-    xwayland.enable = true;
+    package = pkgs.waybar.overrideAttrs (oldAttrs: {
+      mesonFlags = (oldAttrs.mesonFlags or []) ++ ["-Dexperimental=true"];
+    });
   };
-
+  programs.mango = {
+    enable = true;
+  };
+  nixpkgs.overlays = [
+    (final: prev: {
+      mango = prev.mango.overrideAttrs (oldAttrs: {
+        patches =
+          (oldAttrs.patches or [])
+          ++ [
+            ./mango/mangowc-dwl-ipc.patch
+          ];
+      });
+    })
+  ];
   xdg.portal = {
     enable = true;
     extraPortals = [pkgs.xdg-desktop-portal-gtk];
     config.common.default = ["gtk"];
   };
+  services.udev.extraRules = ''
+    ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHPAD}=="1", ENV{LIBINPUT_NATURAL_SCROLL}="1", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="0.2"
+
+    ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="0.5"
+
+    ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*a4tech*", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="-0.5"
+
+    ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{LIBINPUT_TAP_DRAG_LOCK}="0"
+  '';
 
   home-manager.users.tahmid = {pkgs, ...}: {
     home.packages = with pkgs; [
       rofi
-      waybar
-      hyprpaper
-      hyprshot
+      swaybg
+      grim
+      slurp
+      waylock
+      wl-clipboard
       pamixer
       pavucontrol
       networkmanagerapplet
       brightnessctl
+      libnotify
     ];
-    programs.hyprlock = {
-      enable = true;
-      settings = {
-        general = {
-          disable_loading_bar = true;
-          grace = 300;
-          hide_cursor = true;
-          no_fade_in = false;
-        };
-        background = [
-          {
-            path = "./wp.jpg";
-            blur_passes = 2;
-          }
-        ];
-        input-field = [
-          {
-            size = "200, 50";
-            position = "0, -20";
-            dots_center = true;
-            fade_on_empty = false;
-          }
-        ];
-      };
-    };
   };
 }

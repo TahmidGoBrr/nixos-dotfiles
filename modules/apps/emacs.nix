@@ -76,7 +76,6 @@
         beacon
         page-break-lines
         indent-bars
-        mixed-pitch
 
         # Completion, Search & Navigation
         vertico
@@ -98,32 +97,29 @@
         yasnippet-snippets
 
         # LSP, Treesitter, Formatting & Debugging
-        lsp-mode
-        lsp-ui
+        lsp-bridge
         treesit-auto
         apheleia
         dape
         format-all
+        flymake-popon
+        eldoc-box
 
         # File Management & Workspaces
         dired-open
         peep-dired
+        trashed
         eyebrowse
-        switch-window
         projectile
-        consult-projectile
         ibuffer-projectile
+        consult-projectile
         projectile-ripgrep
-        treemacs
-        treemacs-evil
-        treemacs-nerd-icons
-        treemacs-projectile
-        treemacs-magit
 
         # Language Major Modes
         nix-mode
         rust-mode
         go-mode
+        lua-mode
         elixir-mode
         csharp-mode
         zig-mode
@@ -132,28 +128,24 @@
         haskell-mode
         python-mode
 
-        # Org Mode Infrastructure
+        # Org Mode
         pdf-tools
         org
-        org-modern
         org-roam
         org-roam-ui
         org-super-agenda
+        ob-nix
+        ob-go
 
         # Terminal, devenv and extras
         restclient
         verb
-        prodigy
         direnv
         envrc
-        vterm
-        vterm-toggle
-        eat
+        ghostel
         emms
-        elfeed
-        elfeed-org
 
-        # Git Integration (Maxxed Out)
+        # Git Integration
         magit
         forge
         blamer
@@ -176,13 +168,27 @@
     black
     shfmt
     rustfmt
+    stylua
+    ormolu
 
     # Toolchains & CLI tools (providing built-in formatters)
     clang-tools
     gcc
+    gdb
     go
+    rustc
+    cargo
+    lua
     beamPackages.elixir
     zig
+    (python3.withPackages (ps:
+      with ps; [
+        epc
+        orjson
+        sexpdata
+        six
+        rapidfuzz
+      ]))
 
     # System & Search Tools
     fd
@@ -199,13 +205,14 @@
     # Language Servers (LSPs)
     elixir-ls
     zls
+    lua-language-server
     jdt-language-server
     kotlin-language-server
     sqls
     vscode-langservers-extracted
     csharp-ls
     bash-language-server
-    nil
+    nixd
     gopls
     rust-analyzer
     pyright
@@ -218,7 +225,5 @@
 
   xdg.configFile = {
     "emacs/init.el".source = ./emacs/init.el;
-    "emacs/early-init.el".source = ./emacs/early-init.el;
-    "emacs/elfeed.org".source = ./emacs/elfeed.org;
   };
 }

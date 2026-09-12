@@ -17,18 +17,17 @@
   home-manager.users.tahmid = {
     home.packages = with pkgs; [
       librewolf # Browser
-      wezterm # Main terminal
       kdePackages.dolphin # File manager
-      yazi # Terminal file manager
       localsend # Wireless file transfer
       motrix # Download manager
       btop # Task manager
-      vlc # Audio & Video player
+      mpv # Audio & Video player
+      ffmpeg # Multimedia handler
+      yt-dlp # Youtube song downloader
       fastfetch # Fetch
       openjdk25 # For minecraft
       steam-run # For minecraft also
     ];
-    xdg.configFile."wezterm".source = ./wezterm;
     xdg.desktopEntries.sklauncher = {
       name = "SKlauncher";
       comment = "Minecraft Launcher";

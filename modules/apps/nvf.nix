@@ -64,10 +64,6 @@
           fastaction.enable = true;
           illuminate.enable = true;
           colorizer.enable = true;
-          breadcrumbs = {
-            enable = true;
-            navbuddy.enable = true;
-          };
           smartcolumn = {
             enable = true;
             setupOpts.custom_colorcolumn = {
@@ -91,7 +87,11 @@
 
         statusline.lualine = {
           enable = true;
-          theme = "base16";
+          setupOpts.options.theme = "base16";
+          integrations.breadcrumbs = {
+            nvim-navic.enable = true;
+            navbuddy.enable = true;
+          };
         };
 
         lsp = {

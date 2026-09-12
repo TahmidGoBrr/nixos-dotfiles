@@ -1,10 +1,10 @@
-/* Neutral Slate Rofi Theme */
+/* Gruvbox Dark Rofi Theme */
 * {
-    bg-col:     #16181a;
-    bg-col-alt: #1e2124;
-    border-col: #282c30;
-    fg-col:     #d3d7dc;
-    main:       #8f99a3;
+    bg-col:     #282828;
+    bg-col-alt: #3c3836;
+    border-col: #3c3836;
+    fg-col:     #ebdbb2;
+    main:       #fabd2f;
     
     width: 600;
     font: "Iosevka Nerd Font 12";
@@ -37,7 +37,7 @@ inputbar {
 prompt {
     background-color: @main; 
     padding: 6px;
-    text-color: #16181a;
+    text-color: #282828;
     border-radius: 0px;
     margin: 20px 0px 0px 20px;
 }
@@ -64,8 +64,8 @@ element {
 }
 
 element selected {
-    background-color: #282c30; 
-    text-color: #ffffff;
+    background-color: #3c3836; 
+    text-color: #fbf1c7;
     border-radius: 0px;
 }
 
@@ -92,5 +92,5 @@ button {
 
 button selected {
     background-color: @bg-col;
-    text-color: #ffffff; 
+    text-color: #fabd2f; 
 }

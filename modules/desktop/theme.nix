@@ -11,12 +11,10 @@
 
     xdg = {
       configFile = {
-        "hypr/hyprland.lua".source = ./hypr/hyprland.lua;
-        "hypr/hyprpaper.conf".source = ./hypr/hyprpaper.conf;
+        "mango/config.conf".source = ./mango/config.conf;
         "waybar".source = ./waybar;
         "rofi".source = ./rofi;
 
-        # Direct GTK 4 CSS Injection (Fixes Libadwaita & GTK4 Apps)
         "gtk-4.0/gtk.css".text = ''
           @define-color window_bg_color #16181a;
           @define-color window_fg_color #d3d7dc;
@@ -37,7 +35,6 @@
           @define-color accent_fg_color #ffffff;
         '';
 
-        # Direct GTK 3 CSS Injection
         "gtk-3.0/gtk.css".text = ''
           @define-color theme_bg_color #16181a;
           @define-color theme_fg_color #d3d7dc;
@@ -66,7 +63,6 @@
       };
     };
 
-    # Force dark scheme via Home Manager GTK configuration
     gtk = {
       enable = true;
       theme = {
@@ -90,7 +86,6 @@
       };
     };
 
-    # Set Dconf settings to enforce dark mode across GNOME/GTK runtime portals
     dconf.settings = {
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
@@ -109,12 +104,11 @@
     dconf
     kdePackages.qt6ct
     libsForQt5.qt5ct
-    glib # provides gsettings
+    glib
   ];
 
   programs.dconf.enable = true;
 
-  # Clean, functional Wayland / GTK Session Variables
   environment.sessionVariables = {
     XCURSOR_SIZE = "24";
     HYPRCURSOR_SIZE = "24";

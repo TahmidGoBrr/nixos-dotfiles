@@ -9,6 +9,10 @@
     };
     nixcord.url = "github:FlameFlag/nixcord";
     nvf.url = "github:notashelf/nvf";
+    emacs-overlay = {
+      url = "github:nix-community/emacs-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -21,6 +25,9 @@
       system = "x86_64-linux";
       specialArgs = {inherit inputs;};
       modules = [
+        {
+          nixpkgs.overlays = [inputs.emacs-overlay.overlays.default];
+        }
         ./hosts/taichi
         inputs.nvf.nixosModules.default
         home-manager.nixosModules.home-manager
@@ -34,6 +41,7 @@
                 inputs.nixcord.homeModules.nixcord
                 ./modules/apps/nixcord.nix
                 ./modules/apps/emacs.nix
+                ./modules/apps/terminal.nix
               ];
             };
           };

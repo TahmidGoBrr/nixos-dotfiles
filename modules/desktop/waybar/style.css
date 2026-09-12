@@ -1,47 +1,58 @@
 * {
   border: none;
   border-radius: 0;
-  font-family: "Iosevka Nerd Font", monospace;
-  font-size: 14px;
+  font-family: "Iosevka", "Iosevka Nerd Font", monospace;
+  font-size: 13px;
   min-height: 0;
+  padding: 0;
+  margin: 0;
 }
 
 window#waybar {
-  background-color: #16181a;
-  color: #d3d7dc;
-  border-bottom: 2px solid #282c30;
+  background-color: #282828;
+  color: #ebdbb2;
 }
 
 #workspaces button {
   padding: 0 8px;
   background-color: transparent;
-  color: #8f99a3;
+  color: #928374;
 }
 
+#workspaces button.focused,
 #workspaces button.active {
-  color: #ffffff;
-  border-bottom: 2px solid #8f99a3;
+  color: #ebdbb2;
+  font-weight: bold;
+  background-color: transparent;
 }
 
-#workspaces button.focused {
-  background-color: #1e2124;
+#workspaces button.urgent {
+  color: #fb4934;
 }
 
-#window,
+#layout {
+  padding: 0 10px 0 4px;
+  color: #fabd2f;
+  font-weight: bold;
+}
+
+#window {
+  color: #ebdbb2;
+}
+
 #tray,
-#pulseaudio,
 #network,
-#battery,
+#pulseaudio,
 #clock {
-  padding: 0 10px;
-  color: #d3d7dc;
+  padding: 0 8px;
+  color: #ebdbb2;
 }
 
 tooltip {
-  background: #1e2124;
-  border: 1px solid #8f99a3;
+  background: #282828;
+  border: 1px solid #3c3836;
 }
 
 tooltip label {
-  color: #d3d7dc;
+  color: #ebdbb2;
 }

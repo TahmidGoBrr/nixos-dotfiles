@@ -7,7 +7,6 @@
 (require 'use-package)
 (setq use-package-always-ensure nil)
 
-;; Unbind garbage collection during init and maximize IPC read size
 (setq gc-cons-threshold (* 500 1024 1024)
       read-process-output-max (* 1024 1024 200)
       fast-but-imprecise-scrolling t
@@ -15,7 +14,6 @@
       scroll-conservatively 101
       idle-update-delay 1.0)
 
-;; Optimize Garbage Collection using GCMH
 (use-package gcmh
   :init
   (setq gcmh-idle-delay 5
@@ -23,32 +21,33 @@
   :config
   (gcmh-mode 1))
 
-;; Fast bidirectional text rendering for programming
 (add-hook 'prog-mode-hook
           (lambda ()
             (setq-local bidi-display-reordering nil)
             (setq-local bidi-paragraph-direction 'left-to-right)))
 
-;; Global Offsets & Formatting Defaults
-(setq-default tab-width 2
-              indent-tabs-mode nil
-              standard-indent 2
-              c-basic-offset 2
-              js-indent-level 2
-              typescript-indent-level 2
-              css-indent-offset 2
-              web-mode-markup-indent-offset 2
-              web-mode-css-indent-offset 2
-              web-mode-code-indent-offset 2
-              python-indent-offset 2
-              nix-indent-function 'nix-indent-line
+(defun force-2-space-indent ()
+  "Dynamically force 2-space soft tabs across major modes."
+  (unless (derived-mode-p 'org-mode)
+    (setq indent-tabs-mode nil)
+    (setq tab-width 2)
+    (setq standard-indent 2)
+    (mapatoms
+     (lambda (sym)
+       (let ((name (symbol-name sym)))
+         (when (and (boundp sym)
+                    (integerp (symbol-value sym))
+                    (string-match-p "\\(-offset\\|-level\\|-indent\\|basic-offset\\)$" name))
+           (set (make-local-variable sym) 2)))))))
+
+(add-hook 'after-change-major-mode-hook #'force-2-space-indent)
+
+(setq-default nix-indent-function 'nix-indent-line
               word-wrap nil
               fill-column 80
               sentence-end-double-space nil
               cursor-type 'box
               blink-cursor-interval 0.4)
-
-
 
 (setq display-line-numbers-type 'relative
       inhibit-startup-screen t
@@ -69,17 +68,16 @@
       history-length 2000
       history-delete-duplicates t)
 
-;; Directory Isolation
-(defvar my-backup-dir (locate-user-emacs-file "backups/"))
-(defvar my-autosave-dir (locate-user-emacs-file "autosaves/"))
-(defvar my-undo-dir (locate-user-emacs-file "undo/"))
+(defvar -backup-dir (locate-user-emacs-file "backups/"))
+(defvar -autosave-dir (locate-user-emacs-file "autosaves/"))
+(defvar -undo-dir (locate-user-emacs-file "undo/"))
 
-(unless (file-exists-p my-backup-dir) (make-directory my-backup-dir t))
-(unless (file-exists-p my-autosave-dir) (make-directory my-autosave-dir t))
-(unless (file-exists-p my-undo-dir) (make-directory my-undo-dir t))
+(unless (file-exists-p -backup-dir) (make-directory -backup-dir t))
+(unless (file-exists-p -autosave-dir) (make-directory -autosave-dir t))
+(unless (file-exists-p -undo-dir) (make-directory -undo-dir t))
 
-(setq backup-directory-alist `(("." . ,my-backup-dir))
-      auto-save-file-name-transforms `((".*" ,my-autosave-dir t)))
+(setq backup-directory-alist `(("." . ,-backup-dir))
+      auto-save-file-name-transforms `((".*" ,-autosave-dir t)))
 
 (global-display-line-numbers-mode t)
 (global-hl-line-mode t)
@@ -125,7 +123,7 @@
   (setq doom-themes-enable-bold t
         doom-themes-enable-italic t)
   (add-to-list 'custom-theme-load-path (expand-file-name "themes" user-emacs-directory))
-  (load-theme 'doom-wilmersdorf t)
+  (load-theme 'doom-gruvbox t)
   (with-eval-after-load 'org
     (require 'doom-themes-ext-org)
     (doom-themes-org-config)))
@@ -139,6 +137,7 @@
   (doom-modeline-major-mode-icon t)
   (doom-modeline-major-mode-color-icon t)
   (doom-modeline-window-number nil)
+  (doom-modeline-buffer-encoding nil)
   (doom-modeline-buffer-file-name-style 'truncate-upto-project)
   (doom-modeline-icon-provider 'nerd-icons))
 
@@ -161,27 +160,6 @@
 
 (use-package minions
   :config (minions-mode 1))
-
-(use-package mixed-pitch
-  :hook ((org-mode . mixed-pitch-mode))
-  :config
-  (dolist (face '(header-line
-                  breadcrumb-face
-                  breadcrumb-project-face
-                  breadcrumb-imenu-face
-                  org-block
-                  org-block-begin-line
-                  org-block-end-line
-                  org-code
-                  org-document-info-keyword
-                  org-meta-line
-                  org-modern-block-keyword
-                  org-modern-tag
-                  org-property-value
-                  org-special-keyword
-                  org-table
-                  org-verbatim))
-    (add-to-list 'mixed-pitch-fixed-pitch-faces face)))
 
 (use-package dashboard
   :config
@@ -252,24 +230,25 @@
 (use-package evil-collection
   :after evil
   :config
-  (setq evil-collection-mode-list '(dashboard dired ibuffer magit vterm vertico))
+  (setq evil-collection-mode-list '(dashboard dired ibuffer magit vertico eww emms))
   (evil-collection-init))
 
 (use-package general
   :config
   (general-evil-setup t)
-  (general-create-definer my-leader-def
+  (general-create-definer -leader-def
     :states '(normal visual motion)
     :keymaps 'override
     :prefix "SPC"
     :global-prefix "C-SPC")
 
-  (my-leader-def
+  (-leader-def
     "."   '(consult-line :which-key "search buffer")
     ":"   '(execute-extended-command :which-key "M-x")
 
     "b"   '(:ignore t :which-key "buffer")
     "b b" '(consult-buffer :which-key "switch buffer")
+    "b l" '(ibuffer :which-key "buffer navigation menu")
     "b k" '(kill-buffer :which-key "kill buffer")
     "b d" '(dashboard-refresh-buffer :which-key "open dashboard")
 
@@ -283,37 +262,44 @@
     "p s" '(consult-ripgrep :which-key "search project")
 
     "c"   '(:ignore t :which-key "code")
-    "c a" '(lsp-execute-code-action :which-key "code action")
+    "c a" '(lsp-bridge-code-action :which-key "code action")
     "c c" '(evilnc-comment-or-uncomment-lines :which-key "comment or uncomment")
-    "c d" '(lsp-find-definition :which-key "jump to definition")
+    "c d" '(lsp-bridge-find-def :which-key "jump to definition")
     "c e" '(consult-flycheck :which-key "diagnostics")
     "c f" '(apheleia-format-buffer :which-key "format buffer")
     "c l" '(consult-line :which-key "go to line")
-    "c r" '(lsp-rename :which-key "rename")
+    "c r" '(lsp-bridge-rename :which-key "rename")
 
     "c i" '(:ignore t :which-key "apply casing")
     "c i i" '(string-inflection-all-cycle :which-key "cycle through cases")
     "c i c" '(string-inflection-camelcase :which-key "camelcase")
     "c i k" '(string-inflection-kebab-case :which-key "kebabcase")
     "c i s" '(string-inflection-snake-case :which-key "snakecase")
-    "c i s" '(string-inflection-snake-case :which-key "snakecase")
 
     "g"   '(:ignore t :which-key "git")
     "g g" '(magit-status :which-key "magit status")
     "g b" '(blamer-show-commit-info :which-key "git blame")
     "g t" '(git-timemachine :which-key "git timemachine")
+    "g f" '(magit-find-file :which-key "find file")
 
     "o"   '(:ignore t :which-key "open")
-    "o e" '(treemacs :which-key "treemacs explorer")
 
-    "o w" '(:ignore t :which-key "cool stuff")
-    "o w w" '(eww :which-key "open eww web")
-    "o w m" '(emms :which-key "open emms media player")
-    "o w n" '(elfeed :which-key "elfeed RSS")
+    "o w" '(eww :which-key "open eww web")
+
+    "o m" '(:ignore t :which-key "emms media player")
+    "o m m" '(emms :which-key "open emms")
+    "o m f" '(emms-play-file :which-key "play file")
+    "o m u" '(emms-play-url :which-key "play url")
+    "o m x" '(emms-pause :which-key "pause/resume")
+    "o m X" '(emms-stop :which-key "stop")
+    "o m R" '(emms-toggle-repeat-track :which-key "toggle repeat")
+    "o m +" '(emms-volume-raise :which-key "raise vol")
+    "o m -" '(emms-volume-lower :which-key "lower vol")
 
     "o t" '(:ignore t :which-key "terminal")
-    "o t v" '(vterm-toggle :which-key "vterm")
-    "o t e" '(eat :which-key "eat")
+    "o t g" '(ghostel :which-key "ghostel")
+    "o t c" '(compile :which-key "compiler command")
+    "o t a" '(async-shell-command :which-key "run async shell command")
 
     "d"   '(:ignore t :which-key "directories")
     "d t" '(dired-jump :which-key "open dired in this window")
@@ -333,13 +319,11 @@
     "w c" '(delete-window :which-key "close window")
     "w s" '(split-window-below :which-key "split horizontally")
     "w v" '(split-window-right :which-key "split vertically")
-    "w e" '(treemacs-select-window :which-key "select treemacs window")
     "w w" '(ace-window :which-key "switch window")
 
     "y" '(:ignore t :which-key "misc")
     "y d" '(dape :which-key "dape")
     "y e" '(er/expand-region :which-key "select all in function")
-    "y p" '(prodigy :which-key "prodigy")
     "y y" '(consult-yank-pop :which-key "paste from clipboard")))
 
 (global-set-key (kbd "C-S-c") 'kill-ring-save)
@@ -388,7 +372,7 @@
   :config
   (global-undo-tree-mode 1)
   :custom
-  (undo-tree-history-directory-alist `(("." . ,my-undo-dir)))
+  (undo-tree-history-directory-alist `(("." . ,-undo-dir)))
   (undo-tree-visualizer-diff t)
   (undo-tree-visualizer-timestamps t)
   (undo-tree-enable-undo-in-region t)
@@ -438,12 +422,9 @@
         corfu-quit-no-match 'separator
         tab-always-indent 'complete)
   :hook
-  ((prog-mode . corfu-mode)
-   (text-mode . corfu-mode)
+  ((text-mode . corfu-mode)
    (corfu-mode . corfu-popupinfo-mode)
    (corfu-mode . corfu-history-mode))
-  :config
-  (global-corfu-mode 1)
   :bind
   (:map corfu-map
         ("TAB" . corfu-next)
@@ -452,14 +433,20 @@
         ([backtab] . corfu-previous)
         ("RET" . corfu-insert)))
 
+(use-package flymake-popon
+  :hook (emacs-lisp-mode . flymake-popon-mode))
+
+(use-package eldoc-box
+  :hook (emacs-lisp-mode . eldoc-box-hover-at-point-mode))
+
 (use-package cape
   :init
-  (defun my/setup-cape-capfs ()
+  (defun setup-cape-capfs ()
     (add-to-list 'completion-at-point-functions #'cape-dabbrev t)
     (add-to-list 'completion-at-point-functions #'cape-file t)
     (add-to-list 'completion-at-point-functions #'cape-keyword t))
   :hook
-  (prog-mode . my/setup-cape-capfs))
+  (prog-mode . setup-cape-capfs))
 
 (use-package consult
   :hook (completion-list-mode . consult-preview-at-point-mode)
@@ -482,10 +469,14 @@
   :custom (wgrep-auto-save-buffer t))
 
 (use-package flycheck
-  :config (global-flycheck-mode 1)
+  :init
+  (global-flycheck-mode 1)
+  :hook
+  (prog-mode . flycheck-mode)
   :custom
   (flycheck-display-errors-delay 0.1)
-  (flycheck-indication-mode 'right-fringe))
+  (flycheck-indication-mode 'left-fringe)
+  (flycheck-check-syntax-automatically '(mode-enabled save idle-change)))
 
 (use-package consult-flycheck)
 
@@ -515,8 +506,6 @@
 (use-package projectile
   :config
   (projectile-mode +1)
-  :bind-keymap
-  ("C-c p" . projectile-command-map)
   :custom
   (projectile-project-search-path '("~/Projects" "~/work" "~/.config"))
   (projectile-sort-order 'recentf)
@@ -534,38 +523,13 @@
               ("b" . consult-projectile-switch-to-buffer)))
 
 (use-package ibuffer-projectile
+  :after ibuffer
   :hook (ibuffer . (lambda ()
                      (ibuffer-projectile-set-filter-groups)
                      (unless (eq ibuffer-sorting-mode 'alphabetic)
                        (ibuffer-do-sort-by-alphabetic)))))
 
 (use-package projectile-ripgrep)
-
-(use-package treemacs
-  :custom
-  (treemacs-width 35)
-  (treemacs-is-never-other-window t)
-  (treemacs-position 'right)
-  (treemacs-silent-refresh t)
-  (treemacs-silent-filewatch t)
-  (treemacs-collapse-dirs 3)
-  :config
-  (treemacs-follow-mode t)
-  (treemacs-filewatch-mode t)
-  (treemacs-fringe-indicator-mode 'always)
-  (add-hook 'treemacs-mode-hook
-            (lambda ()
-              (text-scale-increase 1)
-              (setq header-line-format nil)
-              (setq display-line-numbers nil))))
-
-(use-package treemacs-evil :after (treemacs evil))
-(use-package treemacs-projectile :after (treemacs projectile))
-(use-package treemacs-magit :after (treemacs magit))
-(use-package treemacs-nerd-icons
-  :after (treemacs nerd-icons)
-  :config
-  (treemacs-load-theme "nerd-icons"))
 
 (use-package dired
   :ensure nil
@@ -603,9 +567,33 @@
   (eyebrowse-mode t)
   (setq eyebrowse-new-workspace t))
 
+(use-package ibuffer
+  :ensure nil
+  :bind ([remap list-buffers] . ibuffer)
+  :config
+  (setq ibuffer-saved-filter-groups
+        '(("default"
+           ("Code" (derived-mode . prog-mode))
+           ("Nix" (mode . nix-mode))
+           ("Processes" (derived-mode . process-menu-mode))
+           ("Emacs System" (or (name . "^\\*.*\\*$")
+                               (mode . dired-mode))))))
+  (add-hook 'ibuffer-mode-hook
+            (lambda ()
+              (ibuffer-switch-to-saved-filter-groups "default"))))
+
 ;; =============================================================================
-;; 6. HIGH-PERFORMANCE LSP & TREE-SITTER ENGINE
+;; 6. HIGH-PERFORMANCE LSP) & TREE-SITTER ENGINE
 ;; =============================================================================
+
+(use-package lsp-bridge
+  :config
+  (global-lsp-bridge-mode)
+  (with-eval-after-load 'acm
+    (define-key acm-mode-map (kbd "TAB") #'acm-select-next)
+    (define-key acm-mode-map (kbd "<tab>") #'acm-select-next)
+    (define-key acm-mode-map (kbd "S-TAB") #'acm-select-prev)
+    (define-key acm-mode-map (kbd "<backtab>") #'acm-select-prev)))
 
 (use-package treesit-auto
   :custom
@@ -613,46 +601,6 @@
   :config
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode))
-
-(use-package lsp-mode
-  :commands (lsp lsp-deferred)
-  :init
-  (setq lsp-keymap-prefix "C-c l")
-  :custom
-  (lsp-idle-delay 0.05)
-  (lsp-log-io nil)
-  (lsp-headerline-breadcrumb-enable t)
-  (lsp-eldoc-render-all nil)
-  (lsp-enable-symbol-highlighting t)
-  (lsp-warn-no-matched-clients nil)
-  (lsp-completion-provider :capf)
-  (lsp-enable-snippet t)
-  (lsp-file-watch-threshold 3000)
-  (lsp-restart 'auto-restart)
-  (lsp-keep-workspace-alive nil)
-  (lsp-modeline-code-actions-enable t)
-  (lsp-modeline-diagnostics-enable t)
-  (lsp-modeline-workspace-status-enable t)
-  (lsp-signature-auto-activate nil)
-  (lsp-diagnostics-provider :flycheck)
-  (lsp-enable-indentation nil)
-  (lsp-enable-on-type-formatting nil)
-  :hook ((prog-mode . lsp-deferred)
-         (lsp-mode . lsp-enable-which-key-integration)))
-
-(use-package lsp-ui
-  :commands lsp-ui-mode
-  :custom
-  (lsp-ui-doc-enable t)
-  (lsp-ui-doc-position 'at-point)
-  (lsp-ui-doc-delay 0.2)
-  (lsp-ui-doc-max-width 80)
-  (lsp-ui-doc-max-height 30)
-  (lsp-ui-doc-use-childframe t)
-  (lsp-ui-sideline-enable t)
-  (lsp-ui-sideline-show-diagnostics t)
-  (lsp-ui-sideline-show-hover t)
-  (lsp-ui-sideline-show-code-actions t))
 
 (use-package dape
   :custom
@@ -664,13 +612,13 @@
 ;; 7. FORMATTING & REFACTORING ECOSYSTEM
 ;; =============================================================================
 
-
 (use-package apheleia
   :config
   (setq apheleia-log-only-errors t)
   (apheleia-global-mode +1)
 
   (setf (alist-get 'alejandra apheleia-formatters) '("alejandra" "-"))
+  (setf (alist-get 'stylua apheleia-formatters) '("stylua" "-"))
 
   (setf (alist-get 'nix-mode apheleia-mode-alist) 'alejandra)
   (setf (alist-get 'nix-ts-mode apheleia-mode-alist) 'alejandra)
@@ -698,7 +646,11 @@
   (setf (alist-get 'zig-mode apheleia-mode-alist) 'zigfmt)
   (setf (alist-get 'zig-ts-mode apheleia-mode-alist) 'zigfmt)
 
-  (setf (alist-get 'haskell-mode apheleia-mode-alist) 'ormolu))
+  (setf (alist-get 'lua-mode apheleia-mode-alist) 'stylua)
+  (setf (alist-get 'lua-ts-mode apheleia-mode-alist) 'stylua)
+
+  (setf (alist-get 'haskell-mode apheleia-mode-alist) 'ormolu)
+  (setf (alist-get 'haskell-ts-mode apheleia-mode-alist) 'ormolu))
 
 (use-package format-all
   :commands format-all-buffer)
@@ -728,50 +680,24 @@
 ;; 8. TERMINAL & ENVIRONMENT
 ;; =============================================================================
 
-(use-package vterm
-  :commands vterm
+(use-package ghostel
+  :commands (ghostel ghostel-project)
   :custom
-  (vterm-max-scrollback 100000)
-  (vterm-kill-buffer-on-exit t)
-  (vterm-timer-delay 0.01)
-  :config
-  (add-hook 'vterm-mode-hook
-            (lambda ()
-              (setq display-line-numbers nil)
-              (when-let ((proc (get-buffer-process (current-buffer))))
-                (set-process-query-on-exit-flag proc nil)))))
-
-(use-package vterm-toggle
-  :custom
-  (vterm-toggle-fullscreen-p nil)
+  (ghostel-scrollback-limit 100000)
+  (ghostel-kill-buffer-on-exit t)
+  (ghostel-enable-kitty-graphics t)
   :config
   (add-to-list 'display-buffer-alist
                '((lambda (buffer-or-name _)
                    (let ((buffer (get-buffer buffer-or-name)))
                      (with-current-buffer buffer
-                       (or (equal major-mode 'vterm-mode)
-                           (string-prefix-p vterm-buffer-name (buffer-name buffer))))))
-                 (display-buffer-reuse-window display-buffer-at-bottom)
-                 (reusable-frames . visible)
-                 (window-height . 0.3))))
-
-(use-package eat
-  :commands eat
-  :custom
-  (eat-kill-buffer-on-exit t)
-  (eat-buffer-maximum-size 100000)
-  :config
-  (add-to-list 'display-buffer-alist
-               '((lambda (buffer-or-name _)
-                   (let ((buffer (get-buffer buffer-or-name)))
-                     (with-current-buffer buffer
-                       (derived-mode-p 'eat-mode))))
+                       (derived-mode-p 'ghostel-mode))))
                  (display-buffer-reuse-window display-buffer-at-bottom)
                  (reusable-frames . visible)
                  (window-height . 0.3)))
   (with-eval-after-load 'evil
-    (evil-set-initial-state 'eat-mode 'insert))
-  (add-hook 'eat-mode-hook
+    (evil-set-initial-state 'ghostel-mode 'insert))
+  (add-hook 'ghostel-mode-hook
             (lambda ()
               (setq display-line-numbers nil)
               (when-let ((proc (get-buffer-process (current-buffer))))
@@ -787,13 +713,13 @@
   (direnv-mode 1))
 
 (use-package verb
-  :hook (org-mode . verb-mode))
+  :hook (org-mode . verb-mode)
+  :custom
+  (verb-auto-show-var-preview nil))
 
 (use-package restclient
   :mode ("\\.http\\'" . restclient-mode)
   :hook (restclient-mode . display-line-numbers-mode))
-
-(use-package prodigy)
 
 (use-package yasnippet
   :config (yas-global-mode 1)
@@ -820,79 +746,123 @@
 
 (use-package emms
   :commands (emms emms-play-file emms-play-directory emms-playlist-mode-go)
-  :config
-  (require 'emms-setup)
-  (emms-all)
-  (emms-default-players)
   :custom
   (emms-source-file-default-directory "~/Music/")
   (emms-playlist-default-major-mode 'emms-playlist-mode)
-  (emms-show-format "NP: %s")
+  (emms-volume-change-function 'emms-volume-mpv-change)
+  :config
+  (require 'emms-setup)
+  (require 'emms-playlist-mode)
+  (require 'emms-volume)
+  (require 'emms-volume-mpv)
+  (require 'emms-mode-line)
+  (require 'emms-playing-time)
+  (emms-all)
+  (emms-default-players)
+  (emms-mode-line 1)
+  (emms-playing-time 1)
+
+  (setq emms-track-description-function
+        (lambda (track)
+          (if track
+              (file-name-nondirectory (emms-track-name track))
+            "")))
+
+  (defvar emms-eq-frames '(" ▂▃" "▂▃▅" "▃▅▇" "▅▇█" "▇█▅" "█▅▃" "▅▃▂" "▃▂ "))
+  (defvar emms-eq-index 0)
+  (defvar emms-eq-timer nil)
+  (defvar emms-eq-icon " ▂▃")
+
+  (defun emms-eq-step ()
+    (setq emms-eq-index (mod (1+ emms-eq-index) (length emms-eq-frames)))
+    (setq emms-eq-icon (nth emms-eq-index emms-eq-frames))
+    (emms-mode-line-alter)
+    (force-mode-line-update t))
+
+  (defun emms-eq-start ()
+    (unless emms-eq-timer
+      (setq emms-eq-timer (run-at-time 0 0.12 #'emms-eq-step))))
+
+  (defun emms-eq-stop ()
+    (when emms-eq-timer
+      (cancel-timer emms-eq-timer)
+      (setq emms-eq-timer nil))
+    (setq emms-eq-icon " ▂▃")
+    (emms-mode-line-alter)
+    (force-mode-line-update t))
+
+  (defun emms-eq-sync ()
+    "Sync EQ timer state with EMMS playback status."
+    (if (and (bound-and-true-p emms-player-playing-p)
+             (not (bound-and-true-p emms-player-paused-p)))
+        (emms-eq-start)
+      (emms-eq-stop)))
+
+  (add-hook 'emms-player-started-hook #'emms-eq-start)
+  (add-hook 'emms-player-stopped-hook #'emms-eq-stop)
+  (add-hook 'emms-player-finished-hook #'emms-eq-stop)
+  (add-hook 'emms-player-paused-hook #'emms-eq-sync)
+  (advice-add 'emms-pause :after #'emms-eq-sync)
+  (advice-add 'emms-player-pause :after #'emms-eq-sync)
+
+  (setq emms-mode-line-mode-line-function
+        (lambda ()
+          (let ((track (emms-playlist-current-selected-track))
+                (time (if (and (bound-and-true-p emms-playing-time-string)
+                               (not (string-empty-p emms-playing-time-string)))
+                          (concat " " emms-playing-time-string)
+                        "")))
+            (if track
+                (cond
+                 ((and (bound-and-true-p emms-player-playing-p)
+                       (bound-and-true-p emms-player-paused-p))
+                  (format " ⏸ %s%s" (emms-track-description track) time))
+                 ((bound-and-true-p emms-player-playing-p)
+                  (format " %s %s%s" emms-eq-icon (emms-track-description track) time))
+                 (t ""))
+              ""))))
+
+  (setq global-mode-string (delq 'emms-playing-time-string global-mode-string))
+
   :hook
   (emms-playlist-mode . (lambda ()
                           (setq display-line-numbers nil))))
-
-(use-package elfeed
-  :commands elfeed
-  :custom
-  (elfeed-db-directory (locate-user-emacs-file "elfeed/"))
-  (elfeed-search-filter "@1-month-ago +unread")
-  (elfeed-show-entry-switch 'display-buffer)
-  :hook
-  ((elfeed-search-mode elfeed-show-mode) . (lambda ()
-                                             (setq display-line-numbers nil))))
-
-(use-package elfeed-org
-  :after (elfeed org)
-  :config
-  (elfeed-org)
-  :custom
-  (rmh-elfeed-org-files (list (concat org-directory "/elfeed.org"))))
 
 ;; =============================================================================
 ;; 9. MAJOR PROGRAMMING LANGUAGE MODES
 ;; =============================================================================
 
 (use-package nix-mode
-  :mode "\\.nix\\'"
-  :hook (nix-mode . lsp-deferred))
+  :mode "\\.nix\\'")
 
 (use-package c-mode
   :ensure nil
-  :hook ((c-mode c++-mode c-ts-mode c++-ts-mode) . lsp-deferred))
+  :no-require t)
 
 (use-package rust-mode
-  :mode "\\.rs\\'"
-  :hook (rust-mode . lsp-deferred))
+  :mode "\\.rs\\'")
 
 (use-package go-mode
-  :mode "\\.go\\'"
-  :hook (go-mode . lsp-deferred))
+  :mode "\\.go\\'")
 
 (use-package elixir-mode
-  :mode "\\.exs?\\'"
-  :hook (elixir-mode . lsp-deferred))
+  :mode "\\.exs?\\'")
 
 (use-package zig-mode
-  :mode "\\.zig\\'"
-  :hook (zig-mode . lsp-deferred))
+  :mode "\\.zig\\'")
 
 (use-package kotlin-mode
-  :mode "\\.kt\\'"
-  :hook (kotlin-mode . lsp-deferred))
+  :mode "\\.kt\\'")
 
 (use-package scala-mode
-  :mode "\\.scala\\'"
-  :hook (scala-mode . lsp-deferred))
+  :mode "\\.scala\\'")
 
 (use-package haskell-mode
-  :mode "\\.hs\\'"
-  :hook (haskell-mode . lsp-deferred))
+  :mode "\\.hs\\'")
 
 (use-package python
   :ensure nil
-  :mode ("\\.py\\'" . python-mode)
-  :hook (python-mode . lsp-deferred))
+  :mode ("\\.py\\'" . python-mode))
 
 ;; =============================================================================
 ;; 10. ORG MODE & ORG ROAM
@@ -901,7 +871,8 @@
 (use-package org
   :init
   (setq org-directory "~/Org")
-  :hook ((org-mode . visual-line-mode))
+  :hook ((org-mode . visual-line-mode)
+         (org-mode . (lambda() (setq display-line-numbers nil))))
   :custom
   (org-default-notes-file (concat org-directory "/notes.org"))
   (org-agenda-files (list org-directory))
@@ -923,20 +894,7 @@
    '(org-level-2 ((t (:inherit outline-2 :height 1.25 :weight bold))))
    '(org-level-3 ((t (:inherit outline-3 :height 1.15 :weight semi-bold))))
    '(org-level-4 ((t (:inherit outline-4 :height 1.1  :weight semi-bold))))
-   '(org-level-5 ((t (:inherit outline-5 :height 1.05 :weight medium)))))
-  (custom-theme-set-faces
-   'user
-   '(header-line ((t (:inherit fixed-pitch))))
-   '(org-block ((t (:inherit fixed-pitch))))
-   '(org-block-begin-line ((t (:inherit fixed-pitch))))
-   '(org-block-end-line ((t (:inherit fixed-pitch))))
-   '(org-code ((t (:inherit fixed-pitch))))
-   '(org-table ((t (:inherit fixed-pitch))))
-   '(org-verbatim ((t (:inherit fixed-pitch))))
-   '(org-special-keyword ((t (:inherit fixed-pitch))))
-   '(org-meta-line ((t (:inherit fixed-pitch))))
-   '(org-checkbox ((t (:inherit fixed-pitch))))))
-
+   '(org-level-5 ((t (:inherit outline-5 :height 1.05 :weight medium))))))
 
 (unless (file-exists-p org-directory)
   (make-directory org-directory t))
@@ -945,46 +903,28 @@
       '("xelatex -interaction nonstopmode -output-directory %o %f"
         "xelatex -interaction nonstopmode -output-directory %o %f"))
 
-(use-package org-modern
-  :hook ((org-mode . org-modern-mode)
-         (org-agenda-finalize . org-modern-agenda))
-  :custom
-  (org-modern-table t)
-  (org-modern-variable-pitch t)
-  (org-modern-block-name '(" " . " "))
-  (org-modern-keyword t)
-  (org-modern-timestamp t)
-  (org-modern-statistics t)
-  (org-modern-progress t)
-  (org-modern-priority t)
-  (org-modern-star
-   '("◉" "○" "✸" "✿" "✤"))
-  (org-modern-checkbox
-   '((?X . "☑")
-     (?- . "❍")
-     (?\s . "☐")))
-  (org-modern-fold-stars
-   '(("▾" . "▸")
-     ("▾" . "▸")
-     ("▾" . "▸")
-     ("▾" . "▸")))
-  (org-modern-horizontal-rule (make-string 36 ?─)))
-
 (use-package writeroom-mode
   :custom
   (writeroom-width 80)
   (writeroom-mode-line t)
   (writeroom-maximize-window t)
-  (writeroom-fullscreen-effect 'maximized))
+  (writeroom-fullscreen-effect 'maximized)
+  :hook
+  (writeroom-mode . (lambda ()
+                      (if writeroom-mode
+                          (setq display-line-numbers nil)
+                        (unless (derived-mode-p 'org-mode)
+                          (setq display-line-numbers 'relative))))))
 
 (org-babel-do-load-languages
  'org-babel-load-languages
  '((emacs-lisp . t)
    (python . t)
-   (shell . t)
    (lua . t)
    (sql . t)
-   (nix . t)))
+   (nix . t)
+   (C . t)
+   (go . t)))
 
 (use-package org-super-agenda
   :hook (org-agenda-mode . org-super-agenda-mode))
@@ -1045,14 +985,13 @@
   :hook (prog-mode . hl-todo-mode))
 
 (use-package blamer
-  :bind (("s-i" . blamer-show-commit-info))
   :custom
   (blamer-idle-time 0.3)
   (blamer-min-offset 70)
   :custom-face
   (blamer-face ((t :foreground "#7a88cf" :height 140 :italic t)))
   :config
-  (global-blamer-mode 1))
+  (global-blamer-mode 0))
 
 (use-package git-timemachine
   :commands git-timemachine)
@@ -1077,19 +1016,12 @@
 ;; 12. DAEMON INITIALIZATION & FONTS
 ;; =============================================================================
 
-(setq initial-buffer-choice (lambda ()
-                              (dashboard-refresh-buffer)
-                              (get-buffer "*dashboard*")))
-
 (add-hook 'server-after-make-frame-hook
           (lambda ()
-            (set-face-attribute 'default nil :family "Iosevka Nerd Font" :height 100 :weight 'normal)
-            (set-face-attribute 'fixed-pitch nil :family "Iosevka Nerd Font" :height 100)
-            (set-face-attribute 'variable-pitch nil :family "Alegreya" :height 125 :weight 'regular)
-            (set-fontset-font t 'symbol (font-spec :family "Symbols Nerd Font Mono") nil 'append)
-            (unless (get-buffer-window "*dashboard*")
-              (dashboard-open)
-              (switch-to-buffer "*dashboard*"))))
+            (set-face-attribute 'default nil :family "Iosevka Nerd Font" :height 110 :weight 'normal)
+            (set-face-attribute 'fixed-pitch nil :family "Iosevka Nerd Font" :height 110 :weight 'normal)
+            (set-face-attribute 'variable-pitch nil :family "Iosevka Nerd Font" :height 110 :weight 'normal)
+            (set-fontset-font t 'symbol (font-spec :family "Symbols Nerd Font Mono") nil 'append)))
 
 (provide 'init)
 ;;; init.el ends here
