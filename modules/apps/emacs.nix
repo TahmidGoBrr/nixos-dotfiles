@@ -127,6 +127,7 @@
         scala-mode
         haskell-mode
         python-mode
+        qml-mode
 
         # Org Mode
         pdf-tools
@@ -175,6 +176,8 @@
     clang-tools
     gcc
     gdb
+    gnumake
+    bear
     go
     rustc
     cargo
@@ -216,6 +219,7 @@
     gopls
     rust-analyzer
     pyright
+    qt6.qtdeclarative
   ];
 
   xdg.desktopEntries.emacs = {

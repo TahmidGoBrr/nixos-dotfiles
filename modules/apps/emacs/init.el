@@ -650,7 +650,10 @@
   (setf (alist-get 'lua-ts-mode apheleia-mode-alist) 'stylua)
 
   (setf (alist-get 'haskell-mode apheleia-mode-alist) 'ormolu)
-  (setf (alist-get 'haskell-ts-mode apheleia-mode-alist) 'ormolu))
+  (setf (alist-get 'haskell-ts-mode apheleia-mode-alist) 'ormolu)
+
+  (setf (alist-get 'qml-mode apheleia-mode-alist) 'qmlformat)
+  (setf (alist-get 'qml-ts-mode apheleia-mode-alist) 'qmlformat))
 
 (use-package format-all
   :commands format-all-buffer)
@@ -863,6 +866,9 @@
 (use-package python
   :ensure nil
   :mode ("\\.py\\'" . python-mode))
+
+(use-package qml-mode
+  :mode "\\.qml\\'")
 
 ;; =============================================================================
 ;; 10. ORG MODE & ORG ROAM

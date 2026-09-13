@@ -12,7 +12,7 @@
     xdg = {
       configFile = {
         "mango/config.conf".source = ./mango/config.conf;
-        "waybar".source = ./waybar;
+        "quickshell".source = ./quickshell;
         "rofi".source = ./rofi;
 
         "gtk-4.0/gtk.css".text = ''

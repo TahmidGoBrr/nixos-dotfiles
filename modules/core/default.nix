@@ -26,8 +26,9 @@
   services.udisks2.enable = true;
   services.gvfs.enable = true;
   services.libinput.enable = true;
+  security.pam.services.waylock = {};
+  hardware.graphics.enable = true;
 
-  security.pam.services.hyprlock = {};
   environment.systemPackages = with pkgs; [
     wget
     git
