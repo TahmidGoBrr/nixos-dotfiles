@@ -1,4 +1,8 @@
-{inputs, ...}: {
+{
+  pkgs,
+  inputs,
+  ...
+}: {
   imports = [
     ./hardware-configuration.nix
     ../../modules/core
@@ -10,13 +14,11 @@
   time.timeZone = "Asia/Dhaka";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Define the user blueprint
   users.users.tahmid = {
     isNormalUser = true;
     extraGroups = ["wheel" "networkmanager" "libvirtd"];
   };
 
-  # Direct Home Manager wiring inside the host definition
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

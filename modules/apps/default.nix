@@ -27,6 +27,7 @@
       fastfetch # Fetch
       openjdk25 # For minecraft
       steam-run # For minecraft also
+      _7zz # Zip
     ];
     xdg.desktopEntries.sklauncher = {
       name = "SKlauncher";

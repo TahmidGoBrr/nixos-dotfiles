@@ -4,7 +4,7 @@
     bg-col-alt: #3c3836;
     border-col: #3c3836;
     fg-col:     #ebdbb2;
-    main:       #fabd2f;
+    main:       #ebdbb2;
     
     width: 600;
     font: "Iosevka Nerd Font 12";

@@ -23,34 +23,8 @@
       variant = "";
     };
   };
+  services.power-profiles-daemon.enable = true;
   services.displayManager.ly.enable = true;
-  services.dunst = {
-    enable = true;
-    settings = {
-      global = {
-        font = "Iosevka Nerd Font 10";
-        corner_radius = 0;
-        frame_width = 2;
-        frame_color = "#fabd2f";
-      };
-      urgency_low = {
-        background = "#282828";
-        foreground = "#ebdbb2";
-        timeout = 5;
-      };
-      urgency_normal = {
-        background = "#282828";
-        foreground = "#ebdbb2";
-        timeout = 5;
-      };
-      urgency_critical = {
-        background = "#282828";
-        foreground = "#fbf1c7";
-        frame_color = "#fb4934";
-        timeout = 0;
-      };
-    };
-  };
   programs.mango = {
     enable = true;
   };
@@ -62,11 +36,12 @@
   services.udev.extraRules = ''
     ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHPAD}=="1", ENV{LIBINPUT_NATURAL_SCROLL}="1", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="0.2"
 
-    ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="0.2"
+    ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="-0.2"
 
     ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ATTRS{name}=="*a4tech*", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="-0.2"
 
     ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{LIBINPUT_TAP_DRAG_LOCK}="0"
+
   '';
 
   home-manager.users.tahmid = {pkgs, ...}: {

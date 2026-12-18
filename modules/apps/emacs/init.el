@@ -7,17 +7,10 @@
 (require 'use-package)
 (setq use-package-always-ensure nil)
 
-(setq gc-cons-threshold (* 500 1024 1024)
-      read-process-output-max (* 1024 1024 200)
-      fast-but-imprecise-scrolling t
-      jit-lock-defer-time 0.01
-      scroll-conservatively 101
-      idle-update-delay 1.0)
-
 (use-package gcmh
   :init
   (setq gcmh-idle-delay 5
-        gcmh-high-cons-threshold (* 100 1024 1024))
+        gcmh-high-cons-threshold (* 500 1024 1024))
   :config
   (gcmh-mode 1))
 
@@ -180,14 +173,6 @@
 (use-package rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
 
-(use-package highlight-indent-guides
-  :hook (prog-mode . highlight-indent-guides-mode)
-  :custom
-  (highlight-indent-guides-method 'character)
-  (highlight-indent-guides-character ?\|)
-  (highlight-indent-guides-responsive 'top)
-  (highlight-indent-guides-delay 0.1))
-
 (use-package indent-bars
   :hook (prog-mode . indent-bars-mode)
   :custom
@@ -342,10 +327,6 @@
 (use-package evil-matchit
   :config (global-evil-matchit-mode 1))
 
-(use-package evil-anzu
-  :after evil
-  :config (require 'evil-anzu))
-
 (use-package evil-snipe
   :config
   (evil-snipe-mode +1)
@@ -359,11 +340,6 @@
 
 (use-package evil-indent-plus
   :config (evil-indent-plus-default-bindings))
-
-(use-package evil-multiedit
-  :config
-  (evil-multiedit-default-keybinds)
-  (setq evil-multiedit-follow-matches t))
 
 (use-package evil-mc
   :config (global-evil-mc-mode 1))
@@ -480,9 +456,6 @@
 
 (use-package consult-flycheck)
 
-(use-package smart-jump
-  :config (smart-jump-setup-default-registers))
-
 (use-package which-key
   :init (which-key-mode)
   :custom
@@ -528,8 +501,6 @@
                      (ibuffer-projectile-set-filter-groups)
                      (unless (eq ibuffer-sorting-mode 'alphabetic)
                        (ibuffer-do-sort-by-alphabetic)))))
-
-(use-package projectile-ripgrep)
 
 (use-package dired
   :ensure nil
@@ -582,6 +553,7 @@
             (lambda ()
               (ibuffer-switch-to-saved-filter-groups "default"))))
 
+(setq archive-7z-program "7zz")
 ;; =============================================================================
 ;; 6. HIGH-PERFORMANCE LSP) & TREE-SITTER ENGINE
 ;; =============================================================================
@@ -617,8 +589,9 @@
   (setq apheleia-log-only-errors t)
   (apheleia-global-mode +1)
 
-  (setf (alist-get 'alejandra apheleia-formatters) '("alejandra" "-"))
-  (setf (alist-get 'stylua apheleia-formatters) '("stylua" "-"))
+  (setf (alist-get 'alejandra apheleia-formatters) '("alejandra"))
+  (setf (alist-get 'stylua apheleia-formatters) '("stylua" "--search-parent-directories" "-"))
+  (setf (alist-get 'qmlformat apheleia-formatters) '("qmlformat" filepath))
 
   (setf (alist-get 'nix-mode apheleia-mode-alist) 'alejandra)
   (setf (alist-get 'nix-ts-mode apheleia-mode-alist) 'alejandra)
@@ -654,9 +627,6 @@
 
   (setf (alist-get 'qml-mode apheleia-mode-alist) 'qmlformat)
   (setf (alist-get 'qml-ts-mode apheleia-mode-alist) 'qmlformat))
-
-(use-package format-all
-  :commands format-all-buffer)
 
 (use-package smartparens
   :hook (prog-mode . smartparens-mode)
@@ -703,17 +673,13 @@
   (add-hook 'ghostel-mode-hook
             (lambda ()
               (setq display-line-numbers nil)
-              (when-let ((proc (get-buffer-process (current-buffer))))
+              (when-let* ((proc (get-buffer-process (current-buffer))))
                 (set-process-query-on-exit-flag proc nil)))))
 
 (use-package envrc
   :hook (after-init . envrc-global-mode)
   :config
   (setq envrc-none-state-as-error nil))
-
-(use-package direnv
-  :config
-  (direnv-mode 1))
 
 (use-package verb
   :hook (org-mode . verb-mode)
@@ -1001,15 +967,6 @@
 
 (use-package git-timemachine
   :commands git-timemachine)
-
-(use-package git-gutter
-  :config (global-git-gutter-mode +1))
-
-(use-package git-gutter-fringe
-  :config
-  (define-fringe-bitmap 'git-gutter-fr:added [224] nil nil '(center repeated))
-  (define-fringe-bitmap 'git-gutter-fr:modified [224] nil nil '(center repeated))
-  (define-fringe-bitmap 'git-gutter-fr:deleted [128 192 224 240] nil nil 'bottom))
 
 (use-package magit-todos
   :after magit

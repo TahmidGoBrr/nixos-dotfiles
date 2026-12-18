@@ -1,7 +1,7 @@
 configuration {
   modi: "drun,run,window";
   show-icons: true;
-  terminal: "wezterm";
+  terminal: "alacritty";
   drun-display-format: "{name}";
   location: 0;
   disable-history: false;

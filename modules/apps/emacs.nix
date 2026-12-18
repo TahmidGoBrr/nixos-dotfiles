@@ -36,7 +36,6 @@
         evil-nerd-commenter
         evil-goggles
         evil-matchit
-        evil-anzu
         evil-snipe
         evil-exchange
         evil-indent-plus
@@ -45,7 +44,6 @@
         evil-commentary
         evil-easymotion
         evil-mc
-        evil-multiedit
 
         # Editing Utilities
         undo-tree
@@ -89,7 +87,6 @@
         wgrep
         flycheck
         consult-flycheck
-        smart-jump
         cape
         prescient
         vertico-prescient
@@ -101,7 +98,6 @@
         treesit-auto
         apheleia
         dape
-        format-all
         flymake-popon
         eldoc-box
 
@@ -113,7 +109,6 @@
         projectile
         ibuffer-projectile
         consult-projectile
-        projectile-ripgrep
 
         # Language Major Modes
         nix-mode
@@ -141,7 +136,6 @@
         # Terminal, devenv and extras
         restclient
         verb
-        direnv
         envrc
         ghostel
         emms
@@ -153,8 +147,6 @@
         diff-hl
         hl-todo
         git-timemachine
-        git-gutter
-        git-gutter-fringe
         magit-todos
         diffview
 
@@ -220,6 +212,7 @@
     rust-analyzer
     pyright
     qt6.qtdeclarative
+    typescript-language-server
   ];
 
   xdg.desktopEntries.emacs = {
