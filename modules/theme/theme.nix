@@ -50,7 +50,7 @@
 
     xdg.configFile = {
       "mango/config.conf".text =
-        builtins.readFile ./mango/config.conf
+        builtins.readFile ../desktop/mango/config.conf
         + ''
 
           focus_color = 0x${x.base05}ff
@@ -64,13 +64,13 @@
         '';
 
       "quickshell".source = pkgs.runCommandLocal "quickshell-config" {} ''
-        cp -r ${./quickshell} $out
+        cp -r ${../desktop/quickshell} $out
         chmod u+w $out
         cp ${quickshellTheme} $out/Theme.qml
       '';
 
       "rofi".source = pkgs.runCommandLocal "rofi-config" {} ''
-        cp -r ${./rofi} $out
+        cp -r ${../desktop/rofi} $out
         chmod u+w $out
         cp ${rofiColors} $out/colors.rasi
       '';

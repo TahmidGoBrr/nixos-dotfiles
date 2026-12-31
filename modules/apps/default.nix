@@ -1,6 +1,5 @@
 {pkgs, ...}: {
   imports = [
-    ./nvf.nix
     ./virt.nix
   ];
 

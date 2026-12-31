@@ -3,7 +3,8 @@
   inputs,
   ...
 }: {
-  imports = [./theme.nix];
+
+  imports = [../theme/theme.nix];
 
   services.pipewire = {
     enable = true;
@@ -58,7 +59,6 @@
       waylock
       wl-clipboard
       inputs.quickshell.packages.x86_64-linux.default
-      inputs.nixgl.packages.x86_64-linux.nixGLIntel
       pavucontrol
       brightnessctl
       libnotify
