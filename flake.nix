@@ -7,7 +7,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixcord.url = "github:FlameFlag/nixcord";
+    nixcord.url = "github:4evy/nixcord";
     nvf.url = "github:notashelf/nvf";
     emacs-overlay = {
       url = "github:nix-community/emacs-overlay";
@@ -21,6 +21,7 @@
       url = "github:nix-community/nixGL";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-flatpak.url = "github:gmodena/nix-flatpak";
   };
   outputs = {
     self,
@@ -37,6 +38,7 @@
         }
         ./hosts/taichi
         inputs.nvf.nixosModules.default
+        inputs.nix-flatpak.nixosModules.nix-flatpak
         home-manager.nixosModules.home-manager
         {
           home-manager = {

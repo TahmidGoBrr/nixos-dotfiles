@@ -33,6 +33,9 @@
     extraPortals = [pkgs.xdg-desktop-portal-gtk];
     config.common.default = ["gtk"];
   };
+  programs.gpu-screen-recorder = {
+    enable = true;
+  };
   services.udev.extraRules = ''
     ACTION=="add|change", KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHPAD}=="1", ENV{LIBINPUT_NATURAL_SCROLL}="1", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="flat", ENV{LIBINPUT_CONFIG_ACCEL_SPEED}="0.2"
 
@@ -50,6 +53,7 @@
       swaybg
       grim
       slurp
+      gpu-screen-recorder-gtk
       ironbar
       waylock
       wl-clipboard

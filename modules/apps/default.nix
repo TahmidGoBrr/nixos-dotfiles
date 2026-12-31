@@ -14,6 +14,19 @@
     };
   };
 
+  services = {
+    blueman.enable = true;
+    flatpak = {
+      enable = true;
+      packages = [
+        "com.github.tchx84.Flatseal"
+        "org.vinegarhq.Sober"
+        "com.usebottles.bottles"
+      ];
+      uninstallUnmanaged = true;
+    };
+  };
+
   home-manager.users.tahmid = {
     home.packages = with pkgs; [
       librewolf # Browser

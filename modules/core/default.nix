@@ -27,7 +27,13 @@
   services.gvfs.enable = true;
   services.libinput.enable = true;
   security.pam.services.waylock = {};
-  hardware.graphics.enable = true;
+  hardware = {
+    graphics.enable = true;
+    bluetooth = {
+      enable = true;
+      powerOnBoot = true;
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     wget

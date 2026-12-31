@@ -6,7 +6,8 @@ import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import Quickshell.Services.Notifications
 
-// @ pragma UseQApplication
+//@ pragma UseQApplication
+//@ pragma IconTheme Adwaita
 
 Scope {
     id: root
@@ -332,6 +333,8 @@ Scope {
         property bool hasBat: false
         property string profName: "balanced"
         property string profIcon: "󰾅"
+        property bool autoSaverActive: false
+        property string targetProf: ""
 
         // --- Backend Data Processes & Timers ---
         Process {
@@ -418,6 +421,14 @@ Scope {
             command: ["alacritty", "-e", "nmtui"]
         }
 
+        Timer {
+            interval: 5000
+            running: true
+            repeat: true
+            triggeredOnStart: true
+            onTriggered: batProc.running = true
+        }
+
         Process {
             id: batProc
             command: ["/run/current-system/sw/bin/sh", "-c", "for b in /sys/class/power_supply/BAT*; do [ -d \"$b\" ] || continue; cat \"$b/capacity\" \"$b/status\" 2>/dev/null; break; done"]
@@ -428,9 +439,17 @@ Scope {
                         bar.hasBat = true;
                         let pct = parseInt(lines[0], 10);
                         let status = lines[1].trim();
+                        let pluggedIn = (status === "Charging" || status === "Full");
                         bar.batText = pct + "%";
 
-                        if (status === "Charging" || status === "Full") {
+                        let wantSaver = (pct <= 20 && !pluggedIn);
+                        if (wantSaver !== bar.autoSaverActive) {
+                            bar.autoSaverActive = wantSaver;
+                            bar.targetProf = wantSaver ? "power-saver" : "balanced";
+                            profAuto.running = true;
+                        }
+
+                        if (pluggedIn) {
                             bar.batIcon = "󰂄";
                             bar.batColor = "#b8bb26";
                         } else if (pct <= 15) {
@@ -456,6 +475,14 @@ Scope {
             }
         }
 
+        Timer {
+            interval: 5000
+            running: true
+            repeat: true
+            triggeredOnStart: true
+            onTriggered: profProc.running = true
+        }
+
         Process {
             id: profProc
             command: ["/run/current-system/sw/bin/powerprofilesctl", "get"]
@@ -464,7 +491,7 @@ Scope {
                     let p = text.trim();
                     if (p === "performance") {
                         bar.profName = "P";
-                        bar.profIcon = "󰓅";
+                        bar.profIcon = "󱓞";
                     } else if (p === "power-saver") {
                         bar.profName = "S";
                         bar.profIcon = "󰌪";
@@ -476,20 +503,16 @@ Scope {
             }
         }
 
-        Timer {
-            interval: 5000
-            running: true
-            repeat: true
-            triggeredOnStart: true
-            onTriggered: profProc.running = true
+        Process {
+            id: profCmd
+            command: ["/run/current-system/sw/bin/sh", "-c", "cur=$(/run/current-system/sw/bin/powerprofilesctl get 2>/dev/null); " + "case \"$cur\" in " + "  balanced) next=performance;; " + "  performance) next=power-saver;; " + "  *) next=balanced;; " + "esac; " + "/run/current-system/sw/bin/powerprofilesctl set \"$next\" 2>/dev/null"]
+            onExited: profProc.running = true
         }
 
-        Timer {
-            interval: 5000
-            running: true
-            repeat: true
-            triggeredOnStart: true
-            onTriggered: batProc.running = true
+        Process {
+            id: profAuto
+            command: ["/run/current-system/sw/bin/powerprofilesctl", "set", bar.targetProf]
+            onExited: profProc.running = true
         }
 
         // --- Main Bar Layout ---
@@ -674,8 +697,33 @@ Scope {
                         color: bar.fgCream
                     }
                 }
-
-                // 5. Volume Status Module
+                // 5. Power Profile Module
+                MouseArea {
+                    implicitWidth: profLayout.implicitWidth + 4
+                    implicitHeight: 28
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        profCmd.running = true;
+                    }
+                    RowLayout {
+                        id: profLayout
+                        anchors.centerIn: parent
+                        spacing: 4
+                        Text {
+                            text: bar.profIcon
+                            font.family: bar.fontName
+                            font.pixelSize: 15
+                            color: bar.fgCream
+                        }
+                        Text {
+                            text: bar.profName
+                            font.family: bar.fontName
+                            font.pixelSize: 14
+                            color: bar.fgCream
+                        }
+                    }
+                }
+                // 6. Volume Status Module
                 Rectangle {
                     implicitWidth: audioLayout.implicitWidth + 4
                     implicitHeight: 28
@@ -704,7 +752,7 @@ Scope {
                     }
                 }
 
-                // 6. Clock Module
+                // 7. Clock Module
                 Item {
                     implicitWidth: clockText.implicitWidth
                     implicitHeight: 28

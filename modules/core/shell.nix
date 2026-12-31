@@ -36,6 +36,7 @@
       enableZshIntegration = true;
       defaultCommand = "fd --type f";
     };
+    programs.nix-search-tv.enable = true;
     programs.direnv = {
       enable = true;
       nix-direnv.enable = true;
@@ -62,9 +63,10 @@
         tree = "eza --tree --icons";
         cat = "bat --paging=never";
         grep = "rg";
-        rebuild = "sudo nixos-rebuild switch --flake .dotfiles#taichi -L --show-trace";
+        nix-rebuild = "sudo nixos-rebuild switch --flake .dotfiles#taichi -L --show-trace";
         nix-clean = "sudo nix-collect-garbage -d";
         nix-eval = "nix eval ~/.dotfiles#nixosConfigurations.taichi.config.system.build.toplevel.drvPath --show-trace -vv";
+        nix-search = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
         restart-emacs = "systemctl --user restart emacs";
       };
       plugins = [
