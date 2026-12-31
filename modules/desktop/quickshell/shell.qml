@@ -81,9 +81,9 @@ Scope {
                     Layout.fillWidth: true
                     implicitHeight: cardLayout.implicitHeight + 16
                     radius: 0
-                    color: "#1d2021"
+                    color: Theme.base00
                     border.width: 1
-                    border.color: modelData.urgency === NotificationUrgency.Critical ? "#fb4934" : "#b16286"
+                    border.color: modelData.urgency === NotificationUrgency.Critical ? Theme.base08 : Theme.base0E
 
                     Timer {
                         interval: 5000
@@ -165,9 +165,9 @@ Scope {
         Rectangle {
             anchors.fill: parent
             radius: 0
-            color: "#1d2021"
+            color: Theme.base00
             border.width: 1
-            border.color: "#b16286"
+            border.color: Theme.base0E
 
             ColumnLayout {
                 anchors.fill: parent
@@ -190,7 +190,7 @@ Scope {
                         text: "Clear All"
                         font.family: bar.fontName
                         font.pixelSize: 12
-                        color: "#fb4934"
+                        color: Theme.base08
                         visible: notifHistory.count > 0
 
                         MouseArea {
@@ -205,7 +205,7 @@ Scope {
                     text: "No Notifications"
                     font.family: bar.fontName
                     font.pixelSize: 13
-                    color: "#928374"
+                    color: Theme.base04
                     visible: notifHistory.count === 0
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 12
@@ -231,9 +231,9 @@ Scope {
                         width: historyList.width
                         implicitHeight: itemCol.implicitHeight + 16
                         radius: 0
-                        color: "#282828"
+                        color: Theme.base00
                         border.width: 1
-                        border.color: "#3c3836"
+                        border.color: Theme.base01
 
                         ColumnLayout {
                             id: itemCol
@@ -250,7 +250,7 @@ Scope {
                                     text: appName
                                     font.family: bar.fontName
                                     font.pixelSize: 11
-                                    color: "#83a598"
+                                    color: Theme.base0D
                                     Layout.fillWidth: true
                                 }
 
@@ -258,14 +258,14 @@ Scope {
                                     text: time
                                     font.family: bar.fontName
                                     font.pixelSize: 11
-                                    color: "#928374"
+                                    color: Theme.base04
                                 }
 
                                 Text {
                                     text: "✕"
                                     font.family: bar.fontName
                                     font.pixelSize: 11
-                                    color: "#fb4934"
+                                    color: Theme.base08
                                     Layout.leftMargin: 6
 
                                     MouseArea {
@@ -309,7 +309,7 @@ Scope {
 
         // --- Window Configuration ---
         implicitHeight: 26
-        color: "#282828"
+        color: Theme.base00
         anchors {
             top: true
             left: true
@@ -317,9 +317,9 @@ Scope {
         }
 
         // --- Theme & State Properties ---
-        property string fontName: "Iosevka Nerd Font"
-        property string fgCream: "#ebdbb2"
-        property string bgDark: "#282828"
+        property string fontName: Theme.font
+        property string fgCream: Theme.base05
+        property string bgDark: Theme.base00
         property var activeTags: [1]
         property string layoutSymbol: "T"
         property string activeTitle: ""
@@ -451,13 +451,13 @@ Scope {
 
                         if (pluggedIn) {
                             bar.batIcon = "󰂄";
-                            bar.batColor = "#b8bb26";
+                            bar.batColor = Theme.base0B;
                         } else if (pct <= 15) {
                             bar.batIcon = "󰂃";
-                            bar.batColor = "#fb4934";
+                            bar.batColor = Theme.base08;
                         } else if (pct <= 30) {
                             bar.batIcon = "󰁼";
-                            bar.batColor = "#fabd2f";
+                            bar.batColor = Theme.base0A;
                         } else if (pct <= 60) {
                             bar.batIcon = "󰁾";
                             bar.batColor = bar.fgCream;
@@ -642,7 +642,7 @@ Scope {
                             text: notifHistory.count > 0 ? "󰂚" : "󰂜"
                             font.family: bar.fontName
                             font.pixelSize: 15
-                            color: notifHistory.count > 0 ? "#fabd2f" : bar.fgCream
+                            color: notifHistory.count > 0 ? Theme.base0A : bar.fgCream
                         }
                         Text {
                             text: notifHistory.count.toString()

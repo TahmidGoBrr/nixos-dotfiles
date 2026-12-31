@@ -8,7 +8,10 @@
     ../../modules/core
     ../../modules/desktop
     ../../modules/apps
+    ../../modules/theme
   ];
+
+  specialisation.graphite.configuration.my.theme = "graphite";
 
   networking.hostName = "taichi";
   time.timeZone = "Asia/Dhaka";

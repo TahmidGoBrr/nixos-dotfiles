@@ -1,11 +1,6 @@
-/* Gruvbox Dark Rofi Theme */
+@import "colors"
+
 * {
-    bg-col:     #282828;
-    bg-col-alt: #3c3836;
-    border-col: #3c3836;
-    fg-col:     #ebdbb2;
-    main:       #ebdbb2;
-    
     width: 600;
     font: "Iosevka Nerd Font 12";
 }
@@ -37,7 +32,7 @@ inputbar {
 prompt {
     background-color: @main; 
     padding: 6px;
-    text-color: #282828;
+    text-color: @bg-col;
     border-radius: 0px;
     margin: 20px 0px 0px 20px;
 }
@@ -64,8 +59,8 @@ element {
 }
 
 element selected {
-    background-color: #3c3836; 
-    text-color: #fbf1c7;
+    background-color: @bg-col-alt;
+    text-color: @fg-bright;
     border-radius: 0px;
 }
 
@@ -92,5 +87,5 @@ button {
 
 button selected {
     background-color: @bg-col;
-    text-color: #fabd2f; 
+    text-color: @accent;
 }

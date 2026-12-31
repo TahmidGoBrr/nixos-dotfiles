@@ -115,8 +115,6 @@
   :config
   (setq doom-themes-enable-bold t
         doom-themes-enable-italic t)
-  (add-to-list 'custom-theme-load-path (expand-file-name "themes" user-emacs-directory))
-  (load-theme 'doom-gruvbox t)
   (with-eval-after-load 'org
     (require 'doom-themes-ext-org)
     (doom-themes-org-config)))
@@ -147,7 +145,7 @@
   :hook (prog-mode . origami-mode)
   :init
   (defface origami-fold-header-face
-    '((t (:box (:line-width 1 :color "#5c6370"))))
+    '((t (:inherit shadow :box (:line-width 1))))
     "Face used for origami fold headers."
     :group 'origami))
 
@@ -961,7 +959,7 @@
   (blamer-idle-time 0.3)
   (blamer-min-offset 70)
   :custom-face
-  (blamer-face ((t :foreground "#7a88cf" :height 140 :italic t)))
+  (blamer-face ((t :inherit font-lock-comment-face :height 140 :italic t)))
   :config
   (global-blamer-mode 0))
 
