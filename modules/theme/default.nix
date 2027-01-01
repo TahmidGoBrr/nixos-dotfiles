@@ -12,7 +12,7 @@
 in {
   options.my.theme = lib.mkOption {
     type = lib.types.enum (builtins.attrNames themes);
-    default = "graphite";
+    default = "gruvbox";
     description = "Main Theme";
   };
 
